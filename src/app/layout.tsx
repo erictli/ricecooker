@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rice Cooker",
+  title: "Ricecooker, LLC",
+  description: "Ricecooker, LLC makes Collar, a lifting app for iPhone.",
 };
 
 export default function RootLayout({
