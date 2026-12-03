@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw Blender renders (design/blender/home.py turns them into the home page's picture), and what Blender
+# leaves behind
+/design/blender/raw/
+__pycache__/
+waveletNoiseTile.bin

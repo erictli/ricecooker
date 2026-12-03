@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
+/* Inter, as font-ui (layout.tsx loads it and sets the variable) */
+@theme inline {
+  --font-ui: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* the home page's grey, so the page past its ends (an overscroll) is the same colour */
 body {
-  background: #ffffff;
+  background: #e6e6e6;
   margin: 0;
 }
