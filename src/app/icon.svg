@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A white dot, 80% of the tile, after ericli.io's black one: edged in grey on light tabs, where white alone
+       would vanish, and plain on dark ones. design/site-icons.py makes favicon.ico and apple-icon.png to match. -->
+  <style>circle{fill:#fff;stroke:#dcdcdc}@media (prefers-color-scheme:dark){circle{stroke:#fff}}</style>
+  <circle cx="16" cy="16" r="12" stroke-width="1.6"/>
+</svg>

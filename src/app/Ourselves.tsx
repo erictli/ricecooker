@@ -2,17 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
-
-export type Product = {
-  name: string;
-  /** What it is, in a few words. */
-  line: string;
-  /** Where it lives; without one it is listed but not linked. */
-  href?: string;
-  status?: string;
-  /** Its app icon, square, from public/ (design/app-icons.py makes them). */
-  icon?: string;
-};
+import type { Product } from "./site";
 
 // "ourselves" in the statement, as a button that opens a small card of what we make for ourselves, under the
 // paragraph (which it is placed against), each linked once it has somewhere to go; one without anywhere yet is

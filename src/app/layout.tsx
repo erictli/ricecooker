@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { DESCRIPTION, NAME, SITE } from "./site";
 
 const inter = localFont({
   src: "../fonts/InterVariable.woff2",
@@ -8,10 +9,15 @@ const inter = localFont({
   display: "swap",
 });
 
+// The share image and the icons are files beside this one (opengraph-image.jpg, icon.svg, apple-icon.png,
+// favicon.ico), which Next adds to the page's head itself.
 export const metadata: Metadata = {
-  title: "Ricecooker, LLC",
-  description:
-    "Ricecooker is a product lab and consultancy run by Eric Li. We design and build well-crafted software for ourselves and others.",
+  metadataBase: new URL(SITE),
+  title: NAME,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: "/", siteName: NAME, title: NAME, description: DESCRIPTION, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
