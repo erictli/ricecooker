@@ -52,7 +52,7 @@ export const PRODUCTS: Product[] = [
     line: "Workout coach and tracker",
     about: "A workout coach and tracker for iPhone.",
     os: "iOS",
-    // href: "/collar", once its page is up
+    href: "/collar",
     status: "Beta",
     icon: "/apps/collar.webp",
   },

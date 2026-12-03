@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import Email from "../../Email";
 import { LEGAL_NAME, NAME } from "../../site";
+import { Foot, Home, LINK, MUTED, Page, viewport as collarViewport } from "../collar";
 
 // Collar's privacy policy: the address given to App Store Connect, and linked from the app (Settings and the coach's
 // sign-in). It moved here from Collar's coach server on 3 Dec 2026; the server's old /privacy now redirects here.
@@ -17,10 +17,6 @@ const CONTACT = "hi@ricecooker.io";
 const IDLE = "2 years";
 const USAGE = "13 months";
 
-const BG = "#e6e6e6";
-// As the home page's: a dotted underline, filled in on hover.
-const LINK = "underline decoration-neutral-950/30 decoration-dotted underline-offset-[0.2em] transition-colors hover:decoration-neutral-950";
-
 const TITLE = "Collar privacy policy";
 const DESCRIPTION = "What Collar, the workout coach and tracker for iPhone, keeps, sends and shares.";
 
@@ -31,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: { url: "/collar/privacy", title: TITLE, description: DESCRIPTION },
 };
 
-export const viewport: Viewport = { themeColor: BG };
+export const viewport: Viewport = collarViewport;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -48,15 +44,11 @@ function List({ children }: { children: React.ReactNode }) {
 
 export default function CollarPrivacy() {
   return (
-    <main className="min-h-dvh text-[15px] leading-[1.6] text-neutral-950" style={{ backgroundColor: BG }}>
-      <div className="p-6 text-sm leading-[1.5]">
-        <Link href="/" className={LINK}>
-          {NAME}
-        </Link>
-      </div>
-      <article className="mx-auto flex max-w-[38rem] flex-col gap-3 px-6 pt-6 pb-24">
+    <Page>
+      <Home />
+      <article className="mx-auto flex max-w-[38rem] flex-col gap-3 px-6 pt-6 pb-24 text-[15px] leading-[1.6]">
         <h1 className="text-2xl font-semibold tracking-tight text-balance">{TITLE}</h1>
-        <p className="mb-4 text-neutral-950/55">Updated {UPDATED}</p>
+        <p className={`mb-4 ${MUTED}`}>Updated {UPDATED}</p>
 
         <p>
           Collar is a lifting log with a coach, made by {LEGAL_NAME} (“we”). Logging works without an account, and
@@ -220,7 +212,11 @@ export default function CollarPrivacy() {
             Write to <Email address={CONTACT} className={LINK} />.
           </p>
         </Section>
+
+        <div className="mt-16">
+          <Foot here="privacy" />
+        </div>
       </article>
-    </main>
+    </Page>
   );
 }

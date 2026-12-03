@@ -57,7 +57,7 @@ const JSON_LD = {
       name: p.name,
       description: p.about,
       operatingSystem: p.os,
-      ...(p.href && { url: p.href }),
+      ...(p.href && { url: new URL(p.href, SITE).href }),
       publisher: { "@id": `${SITE}/#org` },
     })),
   ],

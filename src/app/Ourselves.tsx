@@ -81,8 +81,8 @@ export default function Ourselves({ products, className = "" }: { products: Prod
             <a
               key={p.name}
               href={p.href}
-              target="_blank"
-              rel="noopener"
+              // another site in a new tab; a page of this one (Collar's) in this tab
+              {...(!p.href.startsWith("/") && { target: "_blank", rel: "noopener" })}
               className={`${row} transition-colors hover:bg-black/[0.04]`}
             >
               {body}

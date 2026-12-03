@@ -1,4 +1,4 @@
-import { DESCRIPTION, EMAIL, ERIC, ERIC_BIO, ERIC_PROFILES, NAME, PRODUCTS, SERVICES } from "../site";
+import { DESCRIPTION, EMAIL, ERIC, ERIC_BIO, ERIC_PROFILES, NAME, PRODUCTS, SERVICES, SITE } from "../site";
 
 // The site in plain Markdown for language models and agents (llmstxt.org), made at build time from the same words as
 // the page.
@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export function GET() {
   const products = PRODUCTS.map((p) => {
     const name = p.status ? `${p.name} (${p.status})` : p.name;
-    return `- ${p.href ? `[${name}](${p.href})` : name}: ${p.about}`;
+    return `- ${p.href ? `[${name}](${new URL(p.href, SITE)})` : name}: ${p.about}`;
   });
   const text = [
     `# ${NAME}`,
