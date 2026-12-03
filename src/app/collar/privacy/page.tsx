@@ -10,8 +10,9 @@ import { LEGAL_NAME, NAME } from "../../site";
 // the coach server's (Collar's Server/src/retention.ts, which its nightly cleanup enforces): change the two together.
 
 const UPDATED = "3 December 2026";
-// Collar's contact, as the policy has always given it.
-const CONTACT = "hi@ericli.io";
+// Collar's contact: the company's address (since 3 Dec 2026; hi@ericli.io before), which the
+// domain's catch-all forwards to the owner.
+const CONTACT = "hi@ricecooker.io";
 // From retention.ts: idleAccountDays 730, usageDays 400.
 const IDLE = "2 years";
 const USAGE = "13 months";
