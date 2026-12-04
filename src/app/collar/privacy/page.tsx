@@ -134,6 +134,11 @@ export default function CollarPrivacy() {
               once they expire (within 60 days).
             </li>
             <li>
+              <strong className="font-semibold">App Attest keys:</strong> the public half of a key Collar makes on
+              your iPhone and Apple vouches for, so our server can tell requests to the coach come from Collar. One
+              for each install, kept with your account.
+            </li>
+            <li>
               <strong className="font-semibold">Logs:</strong> the server’s logs carry these ids and counts only, and
               are deleted after 7 days.
             </li>
@@ -142,7 +147,10 @@ export default function CollarPrivacy() {
 
         <Section title="Who handles it">
           <List>
-            <li>Apple, to sign you in with Sign in with Apple.</li>
+            <li>
+              Apple, to sign you in with Sign in with Apple and to vouch that the coach’s requests come from
+              Collar.
+            </li>
             <li>Cloudflare, which runs our server and its database.</li>
             <li>Anthropic, which runs Claude, the model the coach uses.</li>
             <li>Strava, if you connect it, to post your workouts.</li>
