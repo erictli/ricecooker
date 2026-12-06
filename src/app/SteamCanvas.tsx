@@ -66,7 +66,9 @@ void main() {
   float a = (0.55 * haze + 0.9 * threads) * across * rise * strength;
   // only where it's thick: thin haze lets the light through, and shaded it would read as smoke
   float shaded = shade * (1.0 - lit) * smoothstep(0.08, 0.45, a);
-  gl_FragColor = vec4(tint * (1.0 - shaded), clamp(a, 0.0, 1.0));
+  // premultiplied, as the canvas is: where there's no steam it's (0, 0, 0, 0), not white with no alpha
+  float al = clamp(a, 0.0, 1.0);
+  gl_FragColor = vec4(tint * (1.0 - shaded) * al, al);
 }
 `;
 
@@ -111,7 +113,9 @@ export default function SteamCanvas({
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { premultipliedAlpha: false, alpha: true, antialias: false });
+    // Premultiplied alpha, the default: Safari composites a canvas that isn't premultiplied as if it were opaque,
+    // so the whole canvas showed white over the cooker on iPhones.
+    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
     if (!gl) return;
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!;
@@ -142,7 +146,7 @@ export default function SteamCanvas({
     gl.uniform1f(gl.getUniformLocation(prog, "zoom"), zoom);
     gl.uniform3f(gl.getUniformLocation(prog, "tint"), tr, tg, tb);
     gl.uniform1f(gl.getUniformLocation(prog, "shade"), shade);
-    // one full-screen pass straight into a transparent canvas: no blending, so white stays white
+    // one full-screen pass straight into a transparent canvas: no blending, so the steam's colour is as drawn
 
     const size = () => {
       const r = canvas.getBoundingClientRect();
