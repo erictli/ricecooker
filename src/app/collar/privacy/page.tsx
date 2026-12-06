@@ -13,7 +13,8 @@ const UPDATED = "3 December 2026";
 // Collar's contact: the company's address (since 3 Dec 2026; hi@ericli.io before), which the
 // domain's catch-all forwards to the owner.
 const CONTACT = "hi@ricecooker.io";
-// From retention.ts: idleAccountDays 730, usageDays 400.
+// From retention.ts: idleAccountDays 730, usageDays 400 (also how long a subscription no account holds is kept
+// after it ends).
 const IDLE = "2 years";
 const USAGE = "13 months";
 
@@ -125,6 +126,12 @@ export default function CollarPrivacy() {
               account, or deleted after {IDLE} without using the coach.
             </li>
             <li>
+              <strong className="font-semibold">Your subscription,</strong> if you have one, as the App Store reports
+              it: the plan, whether it’s in its free week, when the current period started and ends, whether it was
+              refunded, and the App Store’s id for it. Never your payment details, which only Apple has. Kept with
+              your account; one that no account holds is deleted {USAGE} after it ends.
+            </li>
+            <li>
               <strong className="font-semibold">Each request to the coach:</strong> when it was made, the model, how
               many tokens it used and what it cost. Never what was said. Kept for {USAGE}, to apply your allowance
               and to keep track of what the coach costs to run.
@@ -148,8 +155,8 @@ export default function CollarPrivacy() {
         <Section title="Who handles it">
           <List>
             <li>
-              Apple, to sign you in with Sign in with Apple and to vouch that the coach’s requests come from
-              Collar.
+              Apple, to sign you in with Sign in with Apple, to vouch that the coach’s requests come from Collar, and
+              to sell and bill the coach’s subscription.
             </li>
             <li>Cloudflare, which runs our server and its database.</li>
             <li>Anthropic, which runs Claude, the model the coach uses.</li>
@@ -164,7 +171,7 @@ export default function CollarPrivacy() {
         <Section title="Why we use it">
           <p>
             If you’re in the EU, the UK or somewhere with similar laws: we use your data to provide the coach you’ve
-            asked for; with your agreement, given when you sign in or continue after the app says what it sends; and,
+            asked for, and to honour your subscription; with your agreement, given when you sign in or continue after the app says what it sends; and,
             for your account and request records, in our legitimate interest in running the service fairly and
             securely (allowances, preventing abuse). You can stop at any time by not using the coach or by deleting
             your account.
@@ -188,7 +195,8 @@ export default function CollarPrivacy() {
             <li>
               <strong className="font-semibold">Deleting:</strong> in Collar, open Settings › Account and choose
               Delete Account. That deletes your account and everything our server keeps about you, and ends Collar’s
-              Sign in with Apple. What’s on your iPhone stays until you delete the app. You can also stop using Sign
+              Sign in with Apple. It doesn’t cancel a subscription: cancel that in Settings › Account › Manage
+              Subscription, or in your Apple ID’s subscriptions. What’s on your iPhone stays until you delete the app. You can also stop using Sign
               in with Apple for Collar in your Apple ID’s settings, which signs you out of the coach.
             </li>
             <li>
