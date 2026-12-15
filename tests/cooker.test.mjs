@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { samplesFor } from "../src/app/lidSound.ts";
+import { finishSeconds, samplesFor } from "../src/app/lidSound.ts";
 
 const camera = JSON.parse(readFileSync(new URL("../src/app/cooker-points.json", import.meta.url)));
 
@@ -54,13 +54,23 @@ test("only a hot release adds the sound of escaping steam", () => {
 
 test("latch, hinge and button sounds are quiet and settle to silence", () => {
   for (const rate of [44100, 48000]) {
-    for (const cue of ["release", "stop", "close", "cook", "pause"]) {
+    for (const cue of ["release", "stop", "close", "cook", "pause", "finish"]) {
       const samples = samplesFor(cue, rate, true);
       assert.ok(samples.every((s) => Number.isFinite(s) && Math.abs(s) < 0.07));
       assert.ok(samples.some((s) => Math.abs(s) > 0.01));
       assert.equal(Math.abs(samples[0]), 0);
       assert.ok(Math.abs(samples.at(-1)) < 0.001);
     }
+  }
+});
+
+test("the finish melody has sixteen distinct notes and a quiet tail before release", () => {
+  for (const rate of [44100, 48000]) {
+    const tune = samplesFor("finish", rate);
+    assert.equal(tune.length, Math.ceil(rate * finishSeconds));
+    const notes = tune.reduce((count, v, i) => count + Number(v !== 0 && tune[i - 1] === 0), 0);
+    assert.equal(notes, 16);
+    assert.ok(tune.slice(-0.02 * rate).every((s) => s === 0));
   }
 });
 

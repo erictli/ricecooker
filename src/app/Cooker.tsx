@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import SteamCanvas from "./SteamCanvas";
 import { cycle, initial, programs, type Key } from "./cycle";
-import { enableSound, sound } from "./lidSound";
+import { enableSound, finishSeconds, sound } from "./lidSound";
 import points from "./cooker-points.json";
 import css from "./Cooker.module.css";
 
@@ -12,15 +12,60 @@ const LAST = 20;
 const src = (i: number) => (i ? `/home/lid-${i}.webp` : "/home/cooker.webp");
 const skipFrames = () => matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)").matches;
 
-// The camera stays locked through the swing. Each frame includes its own
-// contact shadows and reflections, so only one should be visible at a time.
-function useLid(open: boolean, failed: () => void) {
+type Frame = { index: number; image: HTMLImageElement | null };
+
+// WebKit can paint an empty frame when an <img> changes src, even after
+// decode(). Keep the server-rendered still until the first complete paint.
+function CookerPhoto({ frame, open }: { frame: Frame; open: boolean }) {
+  const still = useRef<HTMLImageElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const { image, index } = frame;
+    if (!image) return;
+    const photo = still.current!;
+    const surface = canvas.current!;
+    const ctx = surface.getContext("2d");
+    if (!ctx) {
+      photo.src = image.src;
+      return;
+    }
+    const paint = (resizeOnly = false) => {
+      const size = Math.min(2280, Math.ceil(surface.clientWidth * window.devicePixelRatio));
+      if (!size || (resizeOnly && surface.width === size)) return;
+      if (surface.width !== size || surface.height !== size) surface.width = surface.height = size;
+      // Replace the shadow and transparent surround in the same paint as the lid.
+      ctx.globalCompositeOperation = "copy";
+      ctx.drawImage(image, 0, 0, size, size);
+      photo.style.opacity = "0";
+    };
+    paint();
+    if (index !== 0 && index !== LAST) return;
+    const observer = new ResizeObserver(() => paint(true));
+    observer.observe(surface);
+    return () => observer.disconnect();
+  }, [frame]);
+  return (
+    <>
+      <Image
+        ref={still}
+        src={src(0)}
+        fill
+        unoptimized
+        priority
+        draggable={false}
+        alt={open ? "Open white rice cooker full of steamed rice" : "White rice cooker with a countdown timer"}
+      />
+      <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
+    </>
+  );
+}
+
+function useLid(open: boolean, finishing: boolean, press: (key: Key | "finished") => void) {
   const frames = useRef(new Map<number, Promise<HTMLImageElement>>());
-  const [frame, setFrame] = useState(0);
+  const [frame, setFrame] = useState<Frame>({ index: 0, image: null });
   const position = useRef(0);
   const audio = useRef<AudioContext | null>(null);
   const heated = useRef(false);
-  // Audio starts on a deliberate button press, never on load or a timer tick.
   const beep = (start: boolean) => {
     audio.current = enableSound(audio.current);
     sound(audio.current, start ? "cook" : "pause");
@@ -29,13 +74,20 @@ function useLid(open: boolean, failed: () => void) {
     audio.current = enableSound(audio.current);
     heated.current = hot;
   };
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // A tap or key anywhere on the page can unlock the finish tune on mobile.
+    const unlock = () => {
+      audio.current = enableSound(audio.current);
+    };
+    window.addEventListener("pointerup", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerup", unlock);
+      window.removeEventListener("keydown", unlock);
       void audio.current?.close().catch(() => {});
       audio.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   const load = useCallback((i: number) => {
     const cache = frames.current;
@@ -57,9 +109,43 @@ function useLid(open: boolean, failed: () => void) {
   }, []);
 
   const prepare = useCallback(() => {
-    const ids = skipFrames() ? [LAST] : [LAST, ...Array.from({ length: LAST - 1 }, (_, i) => i + 1)];
-    return Promise.allSettled(ids.map(load));
+    const still = load(LAST);
+    if (skipFrames()) return Promise.allSettled([still]);
+    return Promise.allSettled(Array.from({ length: LAST + 1 }, (_, i) => load(i)));
   }, [load]);
+
+  useEffect(() => {
+    if (!finishing) return;
+    heated.current = true;
+    void prepare();
+    const release = () => press("finished");
+    const ctx = document.hidden ? null : enableSound(audio.current);
+    if (ctx) audio.current = ctx;
+    // Never queue a sound in a blocked context. If the visitor taps during
+    // the silent beat, give the tune its full length from that first tap.
+    let fallback = window.setTimeout(release, finishSeconds * 1000);
+    let tune: AudioBufferSourceNode | undefined;
+    const play = () => {
+      if (tune || ctx?.state !== "running") return;
+      tune = sound(ctx, "finish");
+      if (!tune) return;
+      tune.onended = release;
+      // Keep a backstop for devices that suspend audio during playback.
+      clearTimeout(fallback);
+      fallback = window.setTimeout(release, finishSeconds * 1000 + 250);
+    };
+    ctx?.addEventListener("statechange", play);
+    play();
+    return () => {
+      ctx?.removeEventListener("statechange", play);
+      clearTimeout(fallback);
+      if (tune) {
+        tune.onended = null;
+        tune.stop();
+        tune.disconnect();
+      }
+    };
+  }, [finishing, prepare, press]);
 
   useEffect(() => {
     let disposed = false,
@@ -68,39 +154,44 @@ function useLid(open: boolean, failed: () => void) {
     const from = position.current;
     const to = open ? LAST : 0;
     if (from === to) return;
-    const show = (i: number) => {
-      position.current = i;
-      setFrame(i);
+    const play = (cue: "release" | "stop" | "close") => {
+      if (!document.hidden && audio.current?.state === "running") sound(audio.current, cue, heated.current);
     };
-    const arrive = () => {
-      show(to);
-      sound(audio.current, open ? "stop" : "close");
+    const show = (i: number, image: HTMLImageElement) => {
+      if (i === position.current) return;
+      position.current = i;
+      setFrame({ index: i, image });
     };
     const animate = async () => {
       // Prioritize the still. An unavailable or slow in-between frame
       // should never strand the user with a half-open appliance.
-      const ready = prepare();
+      const reduced = skipFrames();
+      const ready = reduced ? null : prepare();
+      let target: HTMLImageElement;
       try {
-        await load(to);
+        target = await load(to);
       } catch {
-        if (!disposed) failed();
+        if (!disposed) press("lid");
         return;
       }
       if (disposed) return;
-      if (skipFrames()) {
-        if (open) sound(audio.current, "release", heated.current);
-        else sound(audio.current, "close");
-        return show(to);
+      const arrive = () => {
+        show(to, target);
+        play(open ? "stop" : "close");
+      };
+      if (!ready) {
+        play(open ? "release" : "close");
+        return show(to, target);
       }
       const complete = await Promise.race([
-        ready.then((frames) => frames.every((r) => r.status === "fulfilled")),
-        new Promise<boolean>((resolve) => {
-          timeout = window.setTimeout(() => resolve(false), 450);
+        ready,
+        new Promise<null>((resolve) => {
+          timeout = window.setTimeout(() => resolve(null), 450);
         }),
       ]);
       if (disposed) return;
-      if (open) sound(audio.current, "release", heated.current);
-      if (!complete) return open ? show(to) : arrive();
+      if (open) play("release");
+      if (!complete) return open ? show(to, target) : arrive();
       const start = performance.now();
       const duration = ((open ? 760 : 560) * Math.abs(to - from)) / LAST;
       const draw = (t: number) => {
@@ -108,7 +199,8 @@ function useLid(open: boolean, failed: () => void) {
         const ease = open ? 1 - (1 - u) ** 2.4 * (1 + 1.85 * u) : u * u * (3 - 2 * u);
         const frame = Math.round(from + ease * (to - from));
         if (frame === to) return arrive();
-        show(frame);
+        const next = complete[frame];
+        if (next.status === "fulfilled") show(frame, next.value);
         raf = requestAnimationFrame(draw);
       };
       raf = requestAnimationFrame(draw);
@@ -119,7 +211,7 @@ function useLid(open: boolean, failed: () => void) {
       clearTimeout(timeout);
       cancelAnimationFrame(raf);
     };
-  }, [open, prepare, failed, load]);
+  }, [open, prepare, press, load]);
 
   return { frame, prepare, armSound, beep };
 }
@@ -229,12 +321,12 @@ export default function Cooker() {
   const [state, dispatch] = useReducer(cycle, initial);
   const viewer = useRef<HTMLDialogElement>(null);
   const [inspecting, setInspecting] = useState(false);
-  const press = useCallback((key: Key) => dispatch({ key, now: Date.now() }), []);
-  const failed = useCallback(() => press("lid"), [press]);
-  const { frame, prepare, armSound, beep } = useLid(state.open, failed);
+  const press = useCallback((key: Key | "finished") => dispatch({ key, now: Date.now() }), []);
   const { open, mode, seconds, menu, pre } = state;
+  const finishing = mode === "finishing";
+  const { frame, prepare, armSound, beep } = useLid(open, finishing, press);
   const cooking = mode === "cooking" && !open;
-  const warm = mode === "warm";
+  const warm = mode === "warm" || finishing;
   const labels = {
     warm: warm ? "Stop keeping warm" : "Keep warm",
     reset: "Reset",
@@ -264,7 +356,7 @@ export default function Cooker() {
       : mode === "paused" || mode === "cooking"
         ? points.timerLED
         : null;
-  const status = warm ? "Keep warm" : cooking ? "Cooking" : mode === "idle" ? "Ready" : "Paused";
+  const status = finishing ? "Done" : warm ? "Keep warm" : cooking ? "Cooking" : mode === "idle" ? "Ready" : "Paused";
   const toggleLid = () => {
     armSound(cooking || warm);
     press("lid");
@@ -272,17 +364,10 @@ export default function Cooker() {
   const lidLabel = open ? "Close lid" : "Open lid";
   const appliance = (closeUp: boolean) => (
     <div className={closeUp ? css.detail : css.frame} role="group" aria-label="Interactive rice cooker">
-      <Image
-        src={src(frame)}
-        fill
-        unoptimized
-        priority={frame === 0}
-        draggable={false}
-        alt={open ? "Open white rice cooker full of steamed rice" : "White rice cooker with a countdown timer"}
-      />
+      <CookerPhoto frame={frame} open={open} />
       {closeUp === inspecting && (
         <SteamCanvas
-          openness={frame / LAST}
+          openness={frame.index / LAST}
           heat={mode === "cooking" ? 1 : warm ? 0.52 : mode === "paused" ? 0.18 : 0}
         />
       )}
@@ -303,7 +388,7 @@ export default function Cooker() {
         style={targets.catch}
         aria-expanded={open}
         aria-label={lidLabel}
-        aria-busy={frame !== (open ? LAST : 0)}
+        aria-busy={frame.index !== (open ? LAST : 0)}
         onPointerEnter={prepare}
         onFocus={prepare}
         onClick={toggleLid}

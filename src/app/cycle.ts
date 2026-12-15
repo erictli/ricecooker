@@ -1,6 +1,6 @@
 // Short demonstration cycles in seconds, in the order shown by the Menu key.
 export const programs = [
-  ["White rice", 60],
+  ["White rice", 30],
   ["Regular or sushi", 55],
   ["Softer", 75],
   ["Harder", 50],
@@ -15,7 +15,7 @@ export const programs = [
 export type Key = "lid" | "cook" | "warm" | "reset" | "timer" | "down" | "up" | "pre" | "menu";
 type Cycle = {
   open: boolean;
-  mode: "cooking" | "paused" | "warm" | "idle";
+  mode: "cooking" | "paused" | "finishing" | "warm" | "idle";
   seconds: number;
   end: number | null;
   menu: number;
@@ -39,11 +39,13 @@ function tick(c: Cycle, now: number): Cycle {
   if (c.open || c.mode !== "cooking") return c;
   if (c.end === null) return run(c, now, c.seconds);
   const seconds = Math.max(0, Math.ceil((c.end - now) / 1000));
-  if (!seconds) return { ...c, seconds, end: null, mode: "warm" };
+  if (!seconds) return { ...c, seconds, end: null, mode: "finishing" };
   return seconds === c.seconds ? c : { ...c, seconds };
 }
 
-export function cycle(prev: Cycle, { key, now }: { key: Key | "tick"; now: number }): Cycle {
+export function cycle(prev: Cycle, { key, now }: { key: Key | "tick" | "finished"; now: number }): Cycle {
+  // A manual action during the tune takes priority over the automatic release.
+  if (key === "finished") return prev.mode === "finishing" ? { ...prev, mode: "warm", open: true } : prev;
   // Use a deadline so a backgrounded tab catches up on the first tick back.
   const c = tick(prev, now);
   const duration = (menu: number, pre: boolean) => programs[menu][1] - (pre ? 5 : 0);
@@ -53,6 +55,7 @@ export function cycle(prev: Cycle, { key, now }: { key: Key | "tick"; now: numbe
     case "tick":
       return c;
     case "lid":
+      if (c.mode === "finishing") return { ...c, open: true, mode: "warm" };
       // Freeze the remaining time while open, resuming only an active cycle.
       if (c.open && c.mode === "cooking") return run({ ...c, open: false }, now, c.seconds);
       return { ...c, open: !c.open, end: null };
@@ -62,7 +65,7 @@ export function cycle(prev: Cycle, { key, now }: { key: Key | "tick"; now: numbe
     case "reset":
       return { ...initial, mode: "idle", seconds: 0, open: c.open };
     case "warm":
-      return { ...c, mode: c.mode === "warm" ? "idle" : "warm", seconds: 0, end: null };
+      return { ...c, mode: c.mode === "warm" || c.mode === "finishing" ? "idle" : "warm", seconds: 0, end: null };
     case "timer":
       return setTime(c.seconds >= 180 ? 30 : (Math.floor(c.seconds / 30) + 1) * 30);
     case "up":
