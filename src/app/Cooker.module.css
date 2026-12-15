@@ -1,0 +1,179 @@
+.stage {
+  flex: 1;
+  position: relative;
+  min-height: min(24rem, 115vw);
+}
+
+.frame,
+.detail {
+  position: absolute;
+  height: min(90%, 128vw, 57rem);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 40%;
+  /* The body occupies x=101…619 of the 1000-unit camera frame. */
+  transform: translate(-36%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.latch,
+.raised,
+.screen,
+.key {
+  position: absolute;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.latch {
+  border-radius: 24% / 42%;
+}
+
+/* Only the recessed release opens the cooker. Allow a fingertip just
+   above the button, with a smaller allowance on the LCD side. */
+.latch::before {
+  content: "";
+  position: absolute;
+  inset: -6px -4px -4px;
+  border-radius: 9px;
+}
+
+.latch[aria-busy="true"] {
+  cursor: progress;
+}
+
+.latch:active {
+  background: rgb(0 0 0 / 8%);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 13%);
+}
+
+.latch:focus-visible {
+  outline: 2px solid #2c526c;
+  outline-offset: 3px;
+}
+
+/* The underside is a second way to push the lid down when raised. */
+.raised {
+  left: 20.5%;
+  top: 5.4%;
+  width: 44.2%;
+  height: 46%;
+  border-radius: 50%;
+}
+
+.key {
+  border-radius: 100vmax;
+  transition: background-color 100ms;
+}
+
+.key[data-rinsed] {
+  background: rgb(143 178 96 / 32%);
+  box-shadow: inset 0 0 0 1px rgb(56 91 37 / 22%);
+}
+
+.screen:focus-visible,
+.key:focus-visible {
+  outline: 2px solid #2c526c;
+}
+
+@media (hover: hover) {
+  .latch:hover:not(:active) {
+    background-color: rgb(255 255 255 / 20%);
+  }
+  .key:hover {
+    background-color: rgb(255 255 255 / 22%);
+  }
+}
+
+.key:active {
+  background-color: rgb(0 0 0 / 16%);
+}
+
+@media (max-width: 48rem) {
+  .frame {
+    top: 44%;
+  }
+}
+
+/* In a short window use the space beside the copy for the raised lid. */
+@media (max-height: 34rem) and (min-aspect-ratio: 4/3) {
+  .stage {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+  }
+  .frame {
+    left: clamp(50%, 22rem + 23dvh, 65%);
+    height: 90%;
+    top: 48%;
+  }
+  .intro {
+    pointer-events: none;
+  }
+  .intro > p {
+    pointer-events: auto;
+  }
+  @media (width < 48rem) {
+    .intro {
+      width: 49%;
+    }
+  }
+}
+
+/* The LCD doubles as a magnifier for small touch targets. Both views
+   use the same camera marks, timer and control state. */
+.screen {
+  cursor: zoom-in;
+  border-radius: 9% / 18%;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: none;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--counter);
+  overflow: clip;
+  overscroll-behavior: contain;
+  cursor: zoom-out;
+}
+
+.viewer::backdrop {
+  background: var(--counter);
+}
+
+.detail {
+  height: min(253vw, 194dvh, 142rem);
+  top: 50%;
+  bottom: auto;
+  transform: translate(-28%, -68%);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .detail {
+    transform: translate(-33%, -68%);
+  }
+}
+
+.detail .screen {
+  cursor: zoom-out;
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  padding: 0.75rem;
+  cursor: pointer;
+  color: #242424;
+  border-radius: 50%;
+  background: rgb(242 242 242 / 78%);
+}

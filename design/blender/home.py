@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Make the home page's picture from cookers.py's home shot: the cooker and its shadow on a transparent ground,
+"""Legacy static shot. For the current interactive cooker use hinge.py and pack.mjs.
+Make the home page's picture from cookers.py's home shot: the cooker and its shadow on a transparent ground,
 which the page lays on its own flat colour (the page draws the steam, live, over the vent).
 
   blender -b -P design/blender/cookers.py -- home fuzzy --raw <dir>
