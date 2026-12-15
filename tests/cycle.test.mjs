@@ -25,6 +25,23 @@ test("white rice counts down 30 seconds, plays the tune, then opens once", () =>
   assert.equal(press(closed, "cook", 39000).seconds, 30);
 });
 
+test("Cook starts a fresh finish sequence with the lid either open or closed", () => {
+  let state = press(press(started, "tick", 30000), "finished", 33200);
+  for (const now of [40000, 80000]) {
+    if (now === 80000) state = press(state, "lid", now - 1000);
+    const next = press(state, "cook", now);
+    assert.equal(next.open, false);
+    assert.equal(next.seconds, 30);
+    assert.equal(press(next, "tick", now + 29999).seconds, 1);
+    const finishing = press(next, "tick", now + 30000);
+    assert.equal(finishing.mode, "finishing");
+    assert.equal(finishing.open, false);
+    state = press(finishing, "finished", now + 33200);
+    assert.equal(state.open, true);
+    assert.equal(state.mode, "warm");
+  }
+});
+
 test("manual input cancels automatic opening, including a release at zero", () => {
   const done = press(started, "tick", 30000);
   for (const key of ["lid", "cook", "reset", "warm", "up", "down", "timer", "pre", "menu"]) {

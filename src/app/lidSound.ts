@@ -82,8 +82,10 @@ export function samplesFor(cue: Cue, rate: number, hot = false) {
 
 export function enableSound(existing: AudioContext | null) {
   try {
-    const ctx = existing ?? new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    // A closed context cannot be restarted. Safari can also report an
+    // interrupted context after a tab switch or a change of audio output.
+    const ctx = existing && existing.state !== "closed" ? existing : new AudioContext();
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
     return ctx;
   } catch {
     return null;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { finishSeconds, samplesFor } from "../src/app/lidSound.ts";
+import { enableSound, finishSeconds, samplesFor } from "../src/app/lidSound.ts";
 
 const camera = JSON.parse(readFileSync(new URL("../src/app/cooker-points.json", import.meta.url)));
 
@@ -71,6 +71,30 @@ test("the finish melody has sixteen distinct notes and a quiet tail before relea
     const notes = tune.reduce((count, v, i) => count + Number(v !== 0 && tune[i - 1] === 0), 0);
     assert.equal(notes, 16);
     assert.ok(tune.slice(-0.02 * rate).every((s) => s === 0));
+  }
+});
+
+test("a new Cook press restores audio after a browser interruption or closure", () => {
+  const original = globalThis.AudioContext;
+  try {
+    globalThis.AudioContext = class {
+      state = "suspended";
+      async resume() {
+        this.state = "running";
+      }
+    };
+    const first = enableSound(null);
+    assert.equal(first.state, "running");
+    first.state = "interrupted";
+    assert.equal(enableSound(first), first);
+    assert.equal(first.state, "running");
+    first.state = "closed";
+    const next = enableSound(first);
+    assert.notEqual(next, first);
+    assert.equal(next.state, "running");
+  } finally {
+    if (original) globalThis.AudioContext = original;
+    else delete globalThis.AudioContext;
   }
 });
 

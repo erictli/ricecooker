@@ -66,7 +66,9 @@ function useLid(open: boolean, finishing: boolean, press: (key: Key | "finished"
   const position = useRef(0);
   const audio = useRef<AudioContext | null>(null);
   const heated = useRef(false);
+  const startedByUser = useRef(false);
   const beep = (start: boolean) => {
+    startedByUser.current = start;
     audio.current = enableSound(audio.current);
     sound(audio.current, start ? "cook" : "pause");
   };
@@ -119,7 +121,9 @@ function useLid(open: boolean, finishing: boolean, press: (key: Key | "finished"
     heated.current = true;
     void prepare();
     const release = () => press("finished");
-    const ctx = document.hidden ? null : enableSound(audio.current);
+    // The page-load demo stays quiet in the background. A cycle explicitly
+    // started with Cook should still announce completion after a tab switch.
+    const ctx = startedByUser.current || !document.hidden ? enableSound(audio.current) : null;
     if (ctx) audio.current = ctx;
     // Never queue a sound in a blocked context. If the visitor taps during
     // the silent beat, give the tune its full length from that first tap.
