@@ -9,7 +9,7 @@ import { Foot, Home, LINK, MUTED, Page, viewport as collarViewport } from "../co
 // Keep it true to what the app and its server do, and change the date when it changes. The retention periods are
 // the coach server's (Collar's Server/src/retention.ts, which its nightly cleanup enforces): change the two together.
 
-const UPDATED = "3 December 2026";
+const UPDATED = "21 December 2026";
 // Collar's contact: the company's address (since 3 Dec 2026; hi@ericli.io before), which the
 // domain's catch-all forwards to the owner.
 const CONTACT = "hi@ricecooker.io";
@@ -75,6 +75,10 @@ export default function CollarPrivacy() {
           <List>
             <li>your message, and any photos you add to it;</li>
             <li>your training: your plan, recent workouts, routines and lifts;</li>
+            <li>
+              if you allow Apple Health: your last week’s other workouts there (such as runs and rides), your latest
+              body weight, and the heart rate of your Collar workouts;
+            </li>
             <li>what you’ve told the coach about yourself, such as your goals, your gym and any injuries;</li>
             <li>the conversation so far.</li>
           </List>
@@ -99,14 +103,28 @@ export default function CollarPrivacy() {
           </p>
         </Section>
 
+        <Section title="Apple Health">
+          <p>
+            Collar asks to use Apple Health when you start your first workout, and you choose what it may read and
+            write. While a workout is in progress, Collar reads your heart rate from AirPods, Powerbeats or a
+            heart-rate strap connected to your iPhone, and shows it on the workout screen. The finished workout is
+            saved to Health with its heart rate and energy, and its average and peak heart rate are kept with the
+            workout on your iPhone.
+          </p>
+          <p>
+            Collar also reads the last week’s workouts other apps saved to Health, such as runs and rides, and your
+            latest body weight, so the coach can plan around them. They go to the coach only after you’ve agreed to
+            what it sends, and only when you use it. Nothing from Apple Health is used for advertising, sold, or
+            shared for any other purpose. You can change what Collar may use in the Health app, under Sharing, at
+            any time.
+          </p>
+        </Section>
+
         <Section title="When you connect Strava">
           <p>
             Connecting Strava is optional, in Settings. Once it’s connected, each workout you finish goes to your
-            Strava account with its lifts and sets. First Collar looks at your Strava activities from the same time,
-            so that if your watch already posted the workout, your sets are added to that one instead of a second
-            being posted. When you connect, and each time you finish a workout, it also looks at your last 30 days of
-            activities, to know whether your watch posts lifting sessions and the workout should wait a few minutes
-            for it. What Collar reads from Strava is used only for that: it isn’t kept, and it’s never sent to the
+            Strava account with its lifts and sets, and its heart rate and energy if Apple Health measured them.
+            Collar only posts to Strava: it doesn’t read your Strava activities, and nothing from Strava goes to the
             coach or to Anthropic. Collar keeps the id of the Strava activity each workout went to, for its “View on
             Strava” link.
           </p>
