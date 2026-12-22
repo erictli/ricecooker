@@ -112,9 +112,10 @@ export default function CollarPrivacy() {
             workout on your iPhone.
           </p>
           <p>
-            Collar also reads the last week’s workouts other apps saved to Health, such as runs and rides, and your
-            latest body weight, so the coach can plan around them. They go to the coach only after you’ve agreed to
-            what it sends, and only when you use it. Nothing from Apple Health is used for advertising, sold, or
+            Collar also reads the workouts other apps saved to Health in the last year, such as runs and rides, and
+            your latest body weight. It keeps a copy of them on your iPhone, left out of your iPhone’s backups, to
+            show them in your history and so the coach can plan around them. The coach gets only the last week’s,
+            only after you’ve agreed to what it sends, and only when you use it. Nothing from Apple Health is used for advertising, sold, or
             shared for any other purpose. You can change what Collar may use in the Health app, under Sharing, at
             any time.
           </p>
