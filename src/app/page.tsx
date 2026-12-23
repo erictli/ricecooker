@@ -1,4 +1,5 @@
 import type { Viewport } from "next";
+import Analytics from "./Analytics";
 import Cooker from "./Cooker";
 import cookerStyles from "./Cooker.module.css";
 import Email from "./Email";
@@ -79,6 +80,7 @@ export default function Home() {
       </div>
 
       <Cooker />
+      <Analytics />
     </main>
   );
 }
