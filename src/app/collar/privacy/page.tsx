@@ -9,7 +9,7 @@ import { Foot, Home, LINK, MUTED, Page, viewport as collarViewport } from "../co
 // Keep it true to what the app and its server do, and change the date when it changes. The retention periods are
 // the coach server's (Collar's Server/src/retention.ts, which its nightly cleanup enforces): change the two together.
 
-const UPDATED = "21 December 2026";
+const UPDATED = "25 December 2026";
 // Collar's contact: the company's address (since 3 Dec 2026; hi@ericli.io before), which the
 // domain's catch-all forwards to the owner.
 const CONTACT = "hi@ricecooker.io";
@@ -106,10 +106,9 @@ export default function CollarPrivacy() {
         <Section title="Apple Health">
           <p>
             Collar asks to use Apple Health when you start your first workout, and you choose what it may read and
-            write. While a workout is in progress, Collar reads your heart rate from AirPods, Powerbeats or a
-            heart-rate strap connected to your iPhone, and shows it on the workout screen. The finished workout is
-            saved to Health with its heart rate and energy, and its average and peak heart rate are kept with the
-            workout on your iPhone.
+            write. While a workout is in progress, Collar reads your heart rate from an Apple Watch, AirPods or
+            Powerbeats, and shows it on the workout screen. The finished workout is saved to Health with its heart
+            rate and energy, and its average and peak heart rate are kept with the workout on your iPhone.
           </p>
           <p>
             Collar also reads the workouts other apps saved to Health in the last year, such as runs and rides, and
@@ -121,18 +120,31 @@ export default function CollarPrivacy() {
           </p>
         </Section>
 
+        <Section title="Watches and heart-rate straps">
+          <p>
+            Collar for Apple Watch shows the workout you’re doing on your iPhone and sends back the sets you log. The
+            two talk to each other directly, and nothing passes through our server.
+          </p>
+          <p>
+            You can also connect a Garmin or a heart-rate strap over Bluetooth, in Settings. Collar reads only your
+            heart rate from it, and only during a workout. You see it on the
+            workout screen. It’s saved to Apple Health if you allow that, and Collar keeps the average and peak with the
+            workout. Collar remembers the name of what you connected until you remove it.
+          </p>
+        </Section>
+
         <Section title="When you connect Strava">
           <p>
             Connecting Strava is optional, in Settings. Once it’s connected, each workout you finish goes to your
-            Strava account with its lifts and sets, and its heart rate and energy if Apple Health measured them.
+            Strava account with its lifts and sets, and its heart rate and energy if they were measured.
             Collar only posts to Strava: it doesn’t read your Strava activities, and nothing from Strava goes to the
             coach or to Anthropic. Collar keeps the id of the Strava activity each workout went to, for its “View on
             Strava” link.
           </p>
           <p>
             Your Strava sign-in is kept in your iPhone’s keychain. Our server passes it between Collar and Strava
-            when you connect and when it’s renewed, and keeps nothing. You can disconnect in Settings, or in Strava’s
-            own settings, at any time.
+            when you connect and when it’s renewed, and keeps nothing. You can stop posting or disconnect in
+            Settings, or disconnect in Strava’s own settings, at any time.
           </p>
         </Section>
 
